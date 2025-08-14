@@ -1,0 +1,327 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vive Stays — Check‑in Enquiry</title>
+  <meta name="description" content="Simple enquiry form for Airbnb/OTA check‑ins." />
+  <meta name="theme-color" content="#f59e0b" />
+  <style>
+    :root{
+      --bg:#fffbea;      /* soft warm */
+      --card:#ffffff;    /* white card */
+      --text:#111827;    /* gray-900 */
+      --muted:#6b7280;   /* gray-500 */
+      --accent:#f59e0b;  /* amber-500 */
+      --ring:#fde68a;    /* amber-200 */
+      --border:#00000010;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial}
+    .wrap{max-width:880px;margin:auto;padding:1rem}
+    header{position:sticky;top:0;backdrop-filter:saturate(140%) blur(6px);background:color-mix(in srgb, var(--bg) 85%, white);border-bottom:1px solid var(--border);z-index:10}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.75rem 0}
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .logo{width:36px;height:36px;border-radius:14px;background:conic-gradient(from 90deg,var(--accent),#fcd34d)}
+    h1{font-size:1.1rem;margin:.1rem 0}
+    .sub{color:var(--muted);font-size:.9rem;margin:0}
+    button, .btn{appearance:none;border:1px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;padding:.6rem .9rem;font-weight:600}
+    button.primary{background:var(--accent);color:#fff;border:none}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    main{padding:1.25rem 0 2rem}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 16px #0000000d;padding:1rem}
+    @media(min-width:720px){.card{padding:1.5rem}}
+    .title{font-size:1.5rem;font-weight:700;margin:.25rem 0}
+    .muted{color:var(--muted)}
+    form{display:grid;gap:12px;margin-top:10px}
+    .row{display:grid;gap:12px}
+    @media(min-width:720px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr 1fr}}
+    label{font-size:.92rem;font-weight:600}
+    .req{color:#ef4444;margin-left:.25rem}
+    .ipt, textarea, select, input[type="date"], input[type="time"], input[type="number"]{width:100%;padding:.65rem .75rem;border-radius:12px;border:1px solid var(--border);background:#fff;outline:none}
+    .ipt:focus, textarea:focus, select:focus{box-shadow:0 0 0 4px var(--ring)}
+    textarea{min-height:110px;resize:vertical}
+    .help{font-size:.78rem;color:var(--muted);margin-top:.25rem}
+    .alert{padding:.65rem .75rem;border-radius:12px;background:#fee2e2;border:1px solid #fecaca;color:#b91c1c;font-size:.92rem;margin:.25rem 0}
+    .actions{display:flex;gap:.5rem;flex-wrap:wrap}
+    .recent{margin-top:1.25rem}
+    .tile{display:flex;flex-wrap:wrap;gap:.6rem 1rem;border:1px solid var(--border);border-radius:14px;background:#fff;padding:.75rem 1rem}
+    .badge{display:inline-block;padding:.2rem .45rem;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:.78rem;color:var(--muted)}
+    footer{margin-top:1.5rem;text-align:center;color:var(--muted);font-size:.85rem}
+    .badges{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin-top:.35rem}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1 id="brandName">Vive Stays</h1>
+          <p class="sub">Check‑in Enquiry</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="exportBtn" title="Export enquiries to CSV">Export enquiries (CSV)</button>
+      </div>
+    </div>
+  </header>  <main class="wrap">
+    <section class="card">
+      <h2 class="title">Tell us about your stay</h2>
+      <p class="muted">Fill this in so we can prepare your check‑in and share arrival details.</p><div id="alert" class="alert" style="display:none"></div>
+
+  <form id="enquiryForm" novalidate>
+    <!-- Honeypot -->
+    <input type="text" id="hp" name="company" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true" />
+
+    <div class="row two">
+      <div>
+        <label>Full name <span class="req">*</span></label>
+        <input class="ipt" id="fullName" placeholder="Jane Smith" required />
+      </div>
+      <div>
+        <label>Email <span class="req">*</span></label>
+        <input class="ipt" id="email" type="email" placeholder="jane@email.com" required />
+      </div>
+    </div>
+
+    <div class="row two">
+      <div>
+        <label>Phone</label>
+        <input class="ipt" id="phone" placeholder="+44 7..." />
+      </div>
+      <div>
+        <label>Reservation code (Airbnb / OTA)</label>
+        <input class="ipt" id="reservationCode" placeholder="ABC123" />
+      </div>
+    </div>
+
+    <div class="row two">
+      <div>
+        <label>Property <span class="req">*</span></label>
+        <select class="ipt" id="property" required></select>
+      </div>
+      <div class="row two">
+        <div>
+          <label>Check‑in date <span class="req">*</span></label>
+          <input class="ipt" id="checkInDate" type="date" required />
+        </div>
+        <div>
+          <label>Time</label>
+          <input class="ipt" id="checkInTime" type="time" value="15:00" />
+        </div>
+      </div>
+    </div>
+
+    <div class="row three">
+      <div>
+        <label># of guests</label>
+        <input class="ipt" id="guests" type="number" min="1" max="12" value="2" />
+      </div>
+      <div>
+        <label>Flight / Train # (optional)</label>
+        <input class="ipt" id="flightNumber" placeholder="BA123" />
+      </div>
+      <div>
+        <label>ETA (optional)</label>
+        <input class="ipt" id="eta" placeholder="18:30" />
+      </div>
+    </div>
+
+    <div>
+      <label>Anything we should know? (requests, arrival time, accessibility)</label>
+      <textarea id="message" class="ipt" placeholder="e.g., We'll arrive around 6 pm. Can we get a cot?"></textarea>
+    </div>
+
+    <div>
+      <label>Upload ID (optional)</label>
+      <input class="ipt" id="idFile" type="file" />
+      <div class="help">For verification only if requested. Not uploaded anywhere in this demo.</div>
+    </div>
+
+    <label class="muted" style="display:flex;gap:.6rem;align-items:flex-start">
+      <input type="checkbox" id="consent" style="margin-top:.3rem" />
+      <span>I consent to be contacted about my booking via email/phone and agree to the terms & privacy policy.</span>
+    </label>
+
+    <div class="actions" style="padding-top:.25rem">
+      <button class="primary" id="submitBtn" type="submit">Send enquiry</button>
+      <button type="button" id="printBtn">Print</button>
+    </div>
+  </form>
+</section>
+
+<section id="thanks" class="card" style="margin-top:12px;display:none;text-align:center">
+  <div style="width:64px;height:64px;border-radius:20px;background:conic-gradient(from 90deg,var(--accent),#fde68a);margin:0 auto 10px"></div>
+  <h3 style="margin:.25rem 0 0;font-size:1.35rem">Thanks — we’ve got your enquiry!</h3>
+  <p class="muted">We’ll review the details and get back to you shortly.</p>
+  <div class="actions" style="justify-content:center;margin-top:.5rem">
+    <button id="newBtn" class="primary">Send another</button>
+  </div>
+</section>
+
+<section class="recent">
+  <h3 style="font-size:1.1rem;margin:.25rem 0 .6rem">Recent enquiries (local only)</h3>
+  <div id="recentList" class="grid" style="display:grid;gap:.6rem"></div>
+</section>
+
+<footer>
+  <p>© <span id="year"></span> <span id="brandSmall">Vive Stays</span>. This demo keeps data only in your browser (LocalStorage). To go live, connect an email, Google Sheet, or lightweight server.</p>
+  <div class="badges">
+    <span class="badge">GDPR‑friendly</span>
+    <span class="badge">Spam‑protected</span>
+    <span class="badge">Mobile‑first</span>
+  </div>
+</footer>
+
+  </main>  <script>
+    // ——— CONFIG: edit these ———
+    const CONFIG = {
+      brandName: "Vive Stays",
+      accent: "#f59e0b",      // page highlight colour
+      emailTo: "bookings@example.com", // where the mailto draft goes
+      properties: [
+        "Hardwick House – Derby",
+        "Mercia Lodge – Coventry",
+        "Burton Storage – Burton‑upon‑Trent",
+      ],
+      storageKey: "enquiry_submissions_html_v1"
+    };
+
+    // Apply brand
+    document.documentElement.style.setProperty('--accent', CONFIG.accent);
+    document.getElementById('brandName').textContent = CONFIG.brandName;
+    document.getElementById('brandSmall').textContent = CONFIG.brandName;
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Populate property list
+    const propertySel = document.getElementById('property');
+    propertySel.innerHTML = '<option value="">Select property…</option>' + CONFIG.properties.map(p=>`<option>${p}</option>`).join('');
+
+    // Local state helpers
+    function loadSubmissions(){
+      try{ return JSON.parse(localStorage.getItem(CONFIG.storageKey) || '[]'); }catch{return []}
+    }
+    function saveSubmissions(rows){ localStorage.setItem(CONFIG.storageKey, JSON.stringify(rows)); }
+
+    const recentList = document.getElementById('recentList');
+    function renderRecent(){
+      const subs = loadSubmissions();
+      recentList.innerHTML = '';
+      if(!subs.length){ recentList.innerHTML = '<div class="muted">No enquiries yet.</div>'; return; }
+      for(const s of subs){
+        const el = document.createElement('article');
+        el.className = 'tile';
+        el.innerHTML = `
+          <span style="font-weight:700">${s.fullName}</span>
+          <span class="muted">${new Date(s.submittedAt).toLocaleString()}</span>
+          <span>📍 ${s.property}</span>
+          <span>🗓 ${s.checkInDate || ''} ${s.checkInTime || ''}</span>
+          ${s.reservationCode ? `<span>🔖 ${s.reservationCode}</span>`: ''}
+          <span>👥 ${s.guests || ''}</span>
+          ${s.message ? `<span style="flex-basis:100%" class="muted">“${s.message.replace(/</g,'&lt;')}”</span>`:''}
+        `;
+        recentList.appendChild(el);
+      }
+    }
+
+    renderRecent();
+
+    // CSV export
+    function toCSV(rows){
+      if(!rows.length) return '';
+      const headers = Object.keys(rows[0]);
+      const esc = s => '"' + String(s ?? '').replaceAll('"','""') + '"';
+      const lines = [headers.map(esc).join(',')].concat(rows.map(r=>headers.map(h=>esc(r[h])).join(',')));
+      return lines.join('\n');
+    }
+    document.getElementById('exportBtn').addEventListener('click', ()=>{
+      const rows = loadSubmissions();
+      if(!rows.length){ alert('No enquiries to export yet.'); return; }
+      const csv = toCSV(rows);
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'),{href:url,download:`enquiries_${new Date().toISOString().slice(0,10)}.csv`});
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Print
+    document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+
+    // Form submit
+    const form = document.getElementById('enquiryForm');
+    const alertBox = document.getElementById('alert');
+    const thanks = document.getElementById('thanks');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function showError(msg){ alertBox.textContent = msg; alertBox.style.display = 'block'; }
+    function clearError(){ alertBox.style.display = 'none'; alertBox.textContent = ''; }
+
+    function validate(){
+      if(document.getElementById('hp').value) return 'Spam detected.';
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const prop = propertySel.value;
+      const date = document.getElementById('checkInDate').value;
+      const consent = document.getElementById('consent').checked;
+      if(!name) return 'Please enter your full name.';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Please enter a valid email.';
+      if(!prop) return 'Please select a property.';
+      if(!date) return 'Please choose your check‑in date.';
+      if(!consent) return 'Please consent to be contacted.';
+      return '';
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      clearError();
+      const err = validate();
+      if(err){ showError(err); return; }
+
+      submitBtn.disabled = true;
+
+      const data = {
+        fullName: document.getElementById('fullName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        reservationCode: document.getElementById('reservationCode').value.trim(),
+        property: propertySel.value,
+        checkInDate: document.getElementById('checkInDate').value,
+        checkInTime: document.getElementById('checkInTime').value,
+        guests: Number(document.getElementById('guests').value || 0),
+        flightNumber: document.getElementById('flightNumber').value.trim(),
+        eta: document.getElementById('eta').value.trim(),
+        message: document.getElementById('message').value.trim(),
+        idProvided: document.getElementById('idFile').files?.[0]?.name || '',
+        consent: document.getElementById('consent').checked,
+        submittedAt: new Date().toISOString()
+      };
+
+      // Save locally
+      const rows = loadSubmissions();
+      rows.unshift(data);
+      saveSubmissions(rows);
+      renderRecent();
+
+      // Mailto fallback (opens a draft email)
+      const subject = encodeURIComponent(`New check‑in enquiry — ${data.fullName} — ${data.property}`);
+      const body = encodeURIComponent(
+        `Name: ${data.fullName}\nEmail: ${data.email}\nPhone: ${data.phone}\nReservation: ${data.reservationCode}\nProperty: ${data.property}\nCheck‑in: ${data.checkInDate} ${data.checkInTime}\nGuests: ${data.guests}\nFlight: ${data.flightNumber}\nETA: ${data.eta}\nMessage: ${data.message}`
+      );
+      const href = `mailto:${CONFIG.emailTo}?subject=${subject}&body=${body}`;
+      const w = window.open(href, '_blank'); if(!w) console.warn('Popup may be blocked.');
+
+      form.reset();
+      submitBtn.disabled = false;
+      thanks.style.display = 'block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    document.getElementById('newBtn').addEventListener('click', ()=>{
+      clearError();
+      thanks.style.display = 'none';
+      document.getElementById('fullName').focus();
+    });
+  </script></body>
+</html>
